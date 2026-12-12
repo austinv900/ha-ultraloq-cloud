@@ -1,0 +1,20 @@
+{
+  "entity": {
+    "sensor": {
+      "last_activity": {
+        "default": "mdi:history"
+      },
+      "battery": {
+        "default": "mdi:battery"
+      },
+      "user_count": {
+        "default": "mdi:account-group"
+      }
+    },
+    "binary_sensor": {
+      "online": {
+        "default": "mdi:wifi"
+      }
+    }
+  }
+}

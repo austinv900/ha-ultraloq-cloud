@@ -1,0 +1,416 @@
+list_users:
+  fields:
+    config_entry_id:
+      required: true
+      selector:
+        config_entry:
+          integration: ultraloq_cloud
+
+list_locks:
+  fields:
+    config_entry_id:
+      required: true
+      selector:
+        config_entry:
+          integration: ultraloq_cloud
+
+get_logs:
+  fields:
+    config_entry_id:
+      required: true
+      selector:
+        config_entry:
+          integration: ultraloq_cloud
+    lock_uuid:
+      selector:
+        text:
+    user_id:
+      selector:
+        number:
+          min: 1
+          mode: box
+    page:
+      selector:
+        number:
+          min: 1
+          mode: box
+    limit:
+      selector:
+        number:
+          min: 1
+          max: 100
+          mode: box
+    start:
+      selector:
+        text:
+    end:
+      selector:
+        text:
+    access_type:
+      selector:
+        number:
+          min: 0
+          mode: box
+
+add_user:
+  fields:
+    config_entry_id:
+      required: true
+      selector:
+        config_entry:
+          integration: ultraloq_cloud
+    name:
+      required: true
+      selector:
+        text:
+    pin:
+      required: true
+      selector:
+        text:
+          type: password
+    email:
+      selector:
+        text:
+          type: email
+    phone:
+      selector:
+        text:
+    phone_prefix:
+      selector:
+        text:
+    address:
+      selector:
+        text:
+    tag:
+      selector:
+        select:
+          options:
+            - Manager
+            - Maintainer
+            - Guest
+            - Staff
+          custom_value: true
+    extra_tags:
+      selector:
+        text:
+          multiple: true
+    lock_uuids:
+      selector:
+        text:
+          multiple: true
+    user_type:
+      selector:
+        select:
+          options:
+            - normal
+            - temporary
+            - admin
+    start_date:
+      selector:
+        text:
+    end_date:
+      selector:
+        text:
+    start_time:
+      selector:
+        text:
+    end_time:
+      selector:
+        text:
+    weeks:
+      selector:
+        select:
+          multiple: true
+          options:
+            - label: Sunday
+              value: "0"
+            - label: Monday
+              value: "1"
+            - label: Tuesday
+              value: "2"
+            - label: Wednesday
+              value: "3"
+            - label: Thursday
+              value: "4"
+            - label: Friday
+              value: "5"
+            - label: Saturday
+              value: "6"
+    times:
+      selector:
+        number:
+          min: 0
+          mode: box
+    is_app:
+      selector:
+        boolean:
+    is_remote:
+      selector:
+        boolean:
+    is_notification:
+      selector:
+        boolean:
+    notify:
+      selector:
+        select:
+          multiple: true
+          options:
+            - email
+            - phone
+
+update_user:
+  fields:
+    config_entry_id:
+      required: true
+      selector:
+        config_entry:
+          integration: ultraloq_cloud
+    user_id:
+      required: true
+      selector:
+        number:
+          min: 1
+          mode: box
+    name:
+      selector:
+        text:
+    pin:
+      selector:
+        text:
+          type: password
+    email:
+      selector:
+        text:
+          type: email
+    phone:
+      selector:
+        text:
+    phone_prefix:
+      selector:
+        text:
+    address:
+      selector:
+        text:
+    tag:
+      selector:
+        select:
+          options:
+            - Manager
+            - Maintainer
+            - Guest
+            - Staff
+          custom_value: true
+    extra_tags:
+      selector:
+        text:
+          multiple: true
+
+set_user_enabled:
+  fields:
+    config_entry_id:
+      required: true
+      selector:
+        config_entry:
+          integration: ultraloq_cloud
+    user_id:
+      required: true
+      selector:
+        number:
+          min: 1
+          mode: box
+    enabled:
+      required: true
+      selector:
+        boolean:
+
+delete_user:
+  fields:
+    config_entry_id:
+      required: true
+      selector:
+        config_entry:
+          integration: ultraloq_cloud
+    user_id:
+      required: true
+      selector:
+        number:
+          min: 1
+          mode: box
+
+grant_lock_access:
+  fields:
+    config_entry_id:
+      required: true
+      selector:
+        config_entry:
+          integration: ultraloq_cloud
+    user_id:
+      required: true
+      selector:
+        number:
+          min: 1
+          mode: box
+    lock_uuids:
+      required: true
+      selector:
+        text:
+          multiple: true
+    user_type:
+      selector:
+        select:
+          options:
+            - normal
+            - temporary
+            - admin
+    start_date:
+      selector:
+        text:
+    end_date:
+      selector:
+        text:
+    start_time:
+      selector:
+        text:
+    end_time:
+      selector:
+        text:
+    weeks:
+      selector:
+        select:
+          multiple: true
+          options:
+            - label: Sunday
+              value: "0"
+            - label: Monday
+              value: "1"
+            - label: Tuesday
+              value: "2"
+            - label: Wednesday
+              value: "3"
+            - label: Thursday
+              value: "4"
+            - label: Friday
+              value: "5"
+            - label: Saturday
+              value: "6"
+    times:
+      selector:
+        number:
+          min: 0
+          mode: box
+    is_app:
+      selector:
+        boolean:
+    is_remote:
+      selector:
+        boolean:
+    is_notification:
+      selector:
+        boolean:
+    notify:
+      selector:
+        select:
+          multiple: true
+          options:
+            - email
+            - phone
+
+update_lock_access:
+  fields:
+    config_entry_id:
+      required: true
+      selector:
+        config_entry:
+          integration: ultraloq_cloud
+    user_id:
+      required: true
+      selector:
+        number:
+          min: 1
+          mode: box
+    lock_uuids:
+      required: true
+      selector:
+        text:
+          multiple: true
+    enabled:
+      selector:
+        boolean:
+    user_type:
+      selector:
+        select:
+          options:
+            - normal
+            - temporary
+            - admin
+    start_date:
+      selector:
+        text:
+    end_date:
+      selector:
+        text:
+    start_time:
+      selector:
+        text:
+    end_time:
+      selector:
+        text:
+    weeks:
+      selector:
+        select:
+          multiple: true
+          options:
+            - label: Sunday
+              value: "0"
+            - label: Monday
+              value: "1"
+            - label: Tuesday
+              value: "2"
+            - label: Wednesday
+              value: "3"
+            - label: Thursday
+              value: "4"
+            - label: Friday
+              value: "5"
+            - label: Saturday
+              value: "6"
+    times:
+      selector:
+        number:
+          min: 0
+          mode: box
+    is_app:
+      selector:
+        boolean:
+    is_remote:
+      selector:
+        boolean:
+    is_notification:
+      selector:
+        boolean:
+    notify:
+      selector:
+        select:
+          multiple: true
+          options:
+            - email
+            - phone
+
+revoke_lock_access:
+  fields:
+    config_entry_id:
+      required: true
+      selector:
+        config_entry:
+          integration: ultraloq_cloud
+    user_id:
+      required: true
+      selector:
+        number:
+          min: 1
+          mode: box
+    lock_uuids:
+      required: true
+      selector:
+        text:
+          multiple: true

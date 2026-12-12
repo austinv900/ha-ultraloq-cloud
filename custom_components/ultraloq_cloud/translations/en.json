@@ -1,0 +1,447 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect to ULTRALOQ",
+        "description": "Sign in with the ULTRALOQ Air account. Two-factor authentication must be turned off. The password is stored so Home Assistant can sign in again before the 7-day token expires.",
+        "data": {
+          "email": "Email",
+          "password": "Password"
+        },
+        "data_description": {
+          "email": "The email address for the ULTRALOQ Air account.",
+          "password": "Account password. Use a strong password that is not reused elsewhere."
+        }
+      },
+      "reauth_confirm": {
+        "title": "Reauthenticate ULTRALOQ",
+        "description": "The saved session for {email} can no longer sign in. Enter the password again. Two-factor authentication must stay off.",
+        "data": {
+          "password": "Password"
+        },
+        "data_description": {
+          "password": "Account password for {email}."
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Email or password was not accepted.",
+      "two_factor_enabled": "Two-factor authentication is on for this account. Turn off 2FA in ULTRALOQ Air, then try again. This integration cannot complete the email security check.",
+      "cannot_connect": "Could not reach ULTRALOQ.",
+      "account_disabled": "This ULTRALOQ account is disabled.",
+      "account_not_activated": "This ULTRALOQ account is not activated.",
+      "account_mismatch": "That password signed in to a different ULTRALOQ account.",
+      "unknown": "Unexpected error from ULTRALOQ."
+    },
+    "abort": {
+      "already_configured": "This ULTRALOQ account is already configured.",
+      "reauth_successful": "Re-authentication successful."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "ULTRALOQ Cloud options",
+        "description": "How often to poll locks, users, and activity. The websocket is extra; polling still runs.",
+        "data": {
+          "scan_interval": "Poll interval"
+        },
+        "data_description": {
+          "scan_interval": "Seconds between polls. 30 to 600. Default is 60."
+        }
+      }
+    }
+  },
+  "services": {
+    "list_users": {
+      "name": "List users",
+      "description": "List account users and the locks each one can open. PINs and key cards are omitted.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Account",
+          "description": "ULTRALOQ Cloud account to use."
+        }
+      }
+    },
+    "list_locks": {
+      "name": "List locks",
+      "description": "List locks with battery, online status, and the last activity this integration has seen.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Account",
+          "description": "ULTRALOQ Cloud account to use."
+        }
+      }
+    },
+    "get_logs": {
+      "name": "Get activity",
+      "description": "Read access history for one lock or the whole account. Does not emit activity events.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Account",
+          "description": "ULTRALOQ Cloud account to use."
+        },
+        "lock_uuid": {
+          "name": "Lock",
+          "description": "Lock id, such as 0C:7F:ED:15:AA:71. Omit to read every lock."
+        },
+        "user_id": {
+          "name": "User",
+          "description": "ULTRALOQ user id from list_users."
+        },
+        "page": {
+          "name": "Page",
+          "description": "Page number, starting at 1."
+        },
+        "limit": {
+          "name": "Limit",
+          "description": "How many rows to return, from 1 to 100."
+        },
+        "start": {
+          "name": "Start",
+          "description": "Start of the time range. Passed through to the cloud date filter."
+        },
+        "end": {
+          "name": "End",
+          "description": "End of the time range. Passed through to the cloud date filter."
+        },
+        "access_type": {
+          "name": "Access type",
+          "description": "Credential code to filter on, such as 128 for PIN."
+        }
+      }
+    },
+    "add_user": {
+      "name": "Add user",
+      "description": "Create a user and optionally grant locks. The cloud accepts the change before the lock applies it.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Account",
+          "description": "ULTRALOQ Cloud account to use."
+        },
+        "name": {
+          "name": "Name",
+          "description": "Name shown for this person."
+        },
+        "pin": {
+          "name": "PIN",
+          "description": "4 to 8 digits. This is not stored in Home Assistant state or events."
+        },
+        "email": {
+          "name": "Email",
+          "description": "Optional. Required only if this person will use the U-tec app."
+        },
+        "phone": {
+          "name": "Phone",
+          "description": "Optional phone number."
+        },
+        "phone_prefix": {
+          "name": "Phone prefix",
+          "description": "Country code, such as +1."
+        },
+        "address": {
+          "name": "Address",
+          "description": "Optional note stored on the user."
+        },
+        "tag": {
+          "name": "Role",
+          "description": "Label such as Guest, Staff, Manager, or Maintainer."
+        },
+        "extra_tags": {
+          "name": "Extra tags",
+          "description": "Up to five extra labels."
+        },
+        "lock_uuids": {
+          "name": "Locks",
+          "description": "Lock ids, such as 0C:7F:ED:15:AA:71."
+        },
+        "user_type": {
+          "name": "Access type",
+          "description": "normal (always), temporary (scheduled), or admin."
+        },
+        "start_date": {
+          "name": "Start date",
+          "description": "Lock-local YYYY-MM-DD. Required for temporary access. Not converted between time zones."
+        },
+        "end_date": {
+          "name": "End date",
+          "description": "Lock-local YYYY-MM-DD. Required for temporary access."
+        },
+        "start_time": {
+          "name": "Daily start",
+          "description": "Lock-local HH:MM. Defaults to the start of the day."
+        },
+        "end_time": {
+          "name": "Daily end",
+          "description": "Lock-local HH:MM. Defaults to the end of the day."
+        },
+        "weeks": {
+          "name": "Days",
+          "description": "Days this access works. 0 is Sunday. Defaults to every day."
+        },
+        "times": {
+          "name": "Use limit",
+          "description": "How many times the PIN may be used. 0 means unlimited."
+        },
+        "is_app": {
+          "name": "App access",
+          "description": "Allow the U-tec app. The user needs an email. Forced on for admin."
+        },
+        "is_remote": {
+          "name": "Remote access",
+          "description": "Allow remote unlock in the app. Forced off for temporary users and on for admin."
+        },
+        "is_notification": {
+          "name": "Notifications",
+          "description": "Send this user smart notifications. Forced on for admin."
+        },
+        "notify": {
+          "name": "Notify",
+          "description": "Tell the user by email, phone, or both. Only if that contact exists."
+        }
+      }
+    },
+    "update_user": {
+      "name": "Update user",
+      "description": "Change a user's name, PIN, contact, or role. The new PIN is pushed to that user's locks.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Account",
+          "description": "ULTRALOQ Cloud account to use."
+        },
+        "user_id": {
+          "name": "User",
+          "description": "ULTRALOQ user id from list_users."
+        },
+        "name": {
+          "name": "Name",
+          "description": "Name shown for this person."
+        },
+        "pin": {
+          "name": "PIN",
+          "description": "4 to 8 digits. This is not stored in Home Assistant state or events."
+        },
+        "email": {
+          "name": "Email",
+          "description": "Optional. Required only if this person will use the U-tec app."
+        },
+        "phone": {
+          "name": "Phone",
+          "description": "Optional phone number."
+        },
+        "phone_prefix": {
+          "name": "Phone prefix",
+          "description": "Country code, such as +1."
+        },
+        "address": {
+          "name": "Address",
+          "description": "Optional note stored on the user."
+        },
+        "tag": {
+          "name": "Role",
+          "description": "Label such as Guest, Staff, Manager, or Maintainer."
+        },
+        "extra_tags": {
+          "name": "Extra tags",
+          "description": "Up to five extra labels."
+        }
+      }
+    },
+    "set_user_enabled": {
+      "name": "Enable or disable user",
+      "description": "Turn a user off or on. Disabling removes access on every lock, and enabling does not restore it.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Account",
+          "description": "ULTRALOQ Cloud account to use."
+        },
+        "user_id": {
+          "name": "User",
+          "description": "ULTRALOQ user id from list_users."
+        },
+        "enabled": {
+          "name": "Enabled",
+          "description": "Turn access on or off."
+        }
+      }
+    },
+    "delete_user": {
+      "name": "Delete user",
+      "description": "Delete a user and remove their access on every lock.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Account",
+          "description": "ULTRALOQ Cloud account to use."
+        },
+        "user_id": {
+          "name": "User",
+          "description": "ULTRALOQ user id from list_users."
+        }
+      }
+    },
+    "grant_lock_access": {
+      "name": "Grant lock access",
+      "description": "Give one user access to one or more locks.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Account",
+          "description": "ULTRALOQ Cloud account to use."
+        },
+        "user_id": {
+          "name": "User",
+          "description": "ULTRALOQ user id from list_users."
+        },
+        "lock_uuids": {
+          "name": "Locks",
+          "description": "Lock ids, such as 0C:7F:ED:15:AA:71."
+        },
+        "user_type": {
+          "name": "Access type",
+          "description": "normal (always), temporary (scheduled), or admin."
+        },
+        "start_date": {
+          "name": "Start date",
+          "description": "Lock-local YYYY-MM-DD. Required for temporary access. Not converted between time zones."
+        },
+        "end_date": {
+          "name": "End date",
+          "description": "Lock-local YYYY-MM-DD. Required for temporary access."
+        },
+        "start_time": {
+          "name": "Daily start",
+          "description": "Lock-local HH:MM. Defaults to the start of the day."
+        },
+        "end_time": {
+          "name": "Daily end",
+          "description": "Lock-local HH:MM. Defaults to the end of the day."
+        },
+        "weeks": {
+          "name": "Days",
+          "description": "Days this access works. 0 is Sunday. Defaults to every day."
+        },
+        "times": {
+          "name": "Use limit",
+          "description": "How many times the PIN may be used. 0 means unlimited."
+        },
+        "is_app": {
+          "name": "App access",
+          "description": "Allow the U-tec app. The user needs an email. Forced on for admin."
+        },
+        "is_remote": {
+          "name": "Remote access",
+          "description": "Allow remote unlock in the app. Forced off for temporary users and on for admin."
+        },
+        "is_notification": {
+          "name": "Notifications",
+          "description": "Send this user smart notifications. Forced on for admin."
+        },
+        "notify": {
+          "name": "Notify",
+          "description": "Tell the user by email, phone, or both. Only if that contact exists."
+        }
+      }
+    },
+    "update_lock_access": {
+      "name": "Update lock access",
+      "description": "Change the schedule, type, or enabled state of a user's access. One schedule is applied to every lock in the list.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Account",
+          "description": "ULTRALOQ Cloud account to use."
+        },
+        "user_id": {
+          "name": "User",
+          "description": "ULTRALOQ user id from list_users."
+        },
+        "lock_uuids": {
+          "name": "Locks",
+          "description": "Lock ids, such as 0C:7F:ED:15:AA:71."
+        },
+        "enabled": {
+          "name": "Enabled",
+          "description": "Turn access on or off."
+        },
+        "user_type": {
+          "name": "Access type",
+          "description": "normal (always), temporary (scheduled), or admin."
+        },
+        "start_date": {
+          "name": "Start date",
+          "description": "Lock-local YYYY-MM-DD. Required for temporary access. Not converted between time zones."
+        },
+        "end_date": {
+          "name": "End date",
+          "description": "Lock-local YYYY-MM-DD. Required for temporary access."
+        },
+        "start_time": {
+          "name": "Daily start",
+          "description": "Lock-local HH:MM. Defaults to the start of the day."
+        },
+        "end_time": {
+          "name": "Daily end",
+          "description": "Lock-local HH:MM. Defaults to the end of the day."
+        },
+        "weeks": {
+          "name": "Days",
+          "description": "Days this access works. 0 is Sunday. Defaults to every day."
+        },
+        "times": {
+          "name": "Use limit",
+          "description": "How many times the PIN may be used. 0 means unlimited."
+        },
+        "is_app": {
+          "name": "App access",
+          "description": "Allow the U-tec app. The user needs an email. Forced on for admin."
+        },
+        "is_remote": {
+          "name": "Remote access",
+          "description": "Allow remote unlock in the app. Forced off for temporary users and on for admin."
+        },
+        "is_notification": {
+          "name": "Notifications",
+          "description": "Send this user smart notifications. Forced on for admin."
+        },
+        "notify": {
+          "name": "Notify",
+          "description": "Tell the user by email, phone, or both. Only if that contact exists."
+        }
+      }
+    },
+    "revoke_lock_access": {
+      "name": "Revoke lock access",
+      "description": "Remove a user's access from one or more locks.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Account",
+          "description": "ULTRALOQ Cloud account to use."
+        },
+        "user_id": {
+          "name": "User",
+          "description": "ULTRALOQ user id from list_users."
+        },
+        "lock_uuids": {
+          "name": "Locks",
+          "description": "Lock ids, such as 0C:7F:ED:15:AA:71."
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "last_activity": {
+        "name": "Last activity"
+      },
+      "battery": {
+        "name": "Battery"
+      },
+      "user_count": {
+        "name": "User count"
+      }
+    },
+    "binary_sensor": {
+      "online": {
+        "name": "Online"
+      }
+    }
+  }
+}

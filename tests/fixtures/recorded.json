@@ -1,0 +1,801 @@
+{
+  "source": "Derived from the scrubbed ULTRALOQ capture (112 calls). Secrets were already redacted. Photo URLs removed.",
+  "login_2fa_on": {
+    "request": {
+      "email": "<email>",
+      "password": "<REDACTED>",
+      "check": 0,
+      "areaCode": "+1"
+    },
+    "response": {
+      "code": 200,
+      "data": {
+        "user": {
+          "uuid": "f8ecac2f118793a9a2deb9d3dcd87426",
+          "email": "au***@vandersluis.club",
+          "phone": "+1253***25",
+          "first_name": "Austin",
+          "last_name": "Vandersluis"
+        },
+        "2fa": 1
+      }
+    }
+  },
+  "login_2fa_success_shape": {
+    "response": {
+      "code": 200,
+      "data": {
+        "client_id": "air-c0dd23c2-ede8-c88a-67b7-e09efe7105f4",
+        "token": "<REDACTED>",
+        "expires": 604790,
+        "next": 1,
+        "user": {
+          "uuid": "f8ecac2f118793a9a2deb9d3dcd87426",
+          "email": "<email>",
+          "lastlogintime": 0,
+          "first_name": "Austin",
+          "last_name": "Vandersluis",
+          "tel": "",
+          "title": "",
+          "phone_prex": "1",
+          "phone_number": "<phone>",
+          "phone_valid": 1,
+          "timezone_id": 6,
+          "is_notify": 1,
+          "2fa": 1,
+          "modules": {
+            "air": {
+              "status": 1
+            },
+            "google": {
+              "status": 1
+            },
+            "apple": {
+              "status": 1
+            },
+            "amazon": {
+              "status": 1
+            }
+          }
+        }
+      }
+    }
+  },
+  "device_page": {
+    "request": {
+      "paginator": {
+        "currentPage": 1,
+        "limit": 30,
+        "totalItems": 0
+      },
+      "query": {
+        "address_id": [
+          879885,
+          717407,
+          717408
+        ],
+        "keyword": ""
+      },
+      "sort": [
+        "address.id",
+        "DESC"
+      ]
+    },
+    "response": {
+      "code": 200,
+      "data": {
+        "paginator": {
+          "offset": 0,
+          "limit": 30,
+          "totalItems": 8,
+          "numberPages": 1,
+          "firstPage": 1,
+          "prevPage": 1,
+          "currentPage": 1,
+          "nextPage": 1,
+          "lastPage": 1
+        },
+        "models": [
+          "Latch5-F6",
+          "Bolt-Pro",
+          "Latch5-Pro",
+          "U-Bolt-Pro-WiFi"
+        ],
+        "data": [
+          {
+            "address": {
+              "id": 879885,
+              "name": "Sekiu House",
+              "lat": "48.264876",
+              "lng": "-124.307010",
+              "address": "262 Sekiu Airport Rd, Sekiu, WA 98381, USA",
+              "is_sys": 0
+            },
+            "room": {
+              "id": 1129263,
+              "name": "Downstairs Hallway",
+              "is_sys": 0
+            },
+            "lock": {
+              "uuid": "FC:01:2C:B0:5F:65",
+              "name": "Back Door",
+              "model": "U-Bolt-Pro-WiFi",
+              "serialnumber": "8030305525280611",
+              "version": "01.44.0023",
+              "version1": "",
+              "online": 0,
+              "createdtime": "2025-10-14T11:00:43+00:00",
+              "status": {
+                "is_locked": 1,
+                "battery": 3,
+                "work_mode": 0,
+                "door_sensor": 0,
+                "version": "01.44.0023",
+                "version1": "00.06.0050",
+                "model": "U-BOLT-WIFI"
+              },
+              "users": {
+                "max": 50,
+                "total": 1
+              },
+              "wifi_mac": "fc:01:2c:b0:5f:64",
+              "allow_workmodel": [
+                0,
+                2
+              ]
+            }
+          },
+          {
+            "address": {
+              "id": 879885,
+              "name": "Sekiu House",
+              "lat": "48.264876",
+              "lng": "-124.307010",
+              "address": "262 Sekiu Airport Rd, Sekiu, WA 98381, USA",
+              "is_sys": 0
+            },
+            "room": {
+              "id": 1129262,
+              "name": "Upstairs Hallway",
+              "is_sys": 0
+            },
+            "lock": {
+              "uuid": "B4:3A:45:67:97:49",
+              "name": "Garage Door",
+              "model": "U-Bolt-Pro-WiFi",
+              "serialnumber": "8030305525201138",
+              "version": "01.44.0023",
+              "version1": "",
+              "online": 0,
+              "createdtime": "2025-10-14T13:41:15+00:00",
+              "status": {
+                "is_locked": 1,
+                "battery": 3,
+                "work_mode": 0,
+                "door_sensor": -1,
+                "version": "01.44.0023",
+                "version1": "00.06.0050",
+                "model": "U-BOLT-WIFI"
+              },
+              "users": {
+                "max": 50,
+                "total": 1
+              },
+              "wifi_mac": "b4:3a:45:67:97:48",
+              "allow_workmodel": [
+                0,
+                2
+              ]
+            }
+          }
+        ]
+      }
+    }
+  },
+  "user_page": {
+    "request": {
+      "paginator": {
+        "limit": 30,
+        "currentPage": 1
+      },
+      "query": {}
+    },
+    "response": {
+      "code": 200,
+      "data": {
+        "tags": [],
+        "paginator": {
+          "offset": 0,
+          "limit": 30,
+          "totalItems": 9,
+          "numberPages": 1,
+          "firstPage": 1,
+          "prevPage": 1,
+          "currentPage": 1,
+          "nextPage": 1,
+          "lastPage": 1
+        },
+        "data": [
+          {
+            "id": 71954,
+            "username": "Anna Gravatt",
+            "email": "<email>",
+            "phone_prex": "+1",
+            "phone": "<phone>",
+            "address": "507 Carter Street West Eatonville, WA",
+            "cardid": "<REDACTED>",
+            "password": "<REDACTED>",
+            "locks": 4,
+            "tag1": [
+              "Staff"
+            ],
+            "tag2": [
+              ""
+            ],
+            "status": 1,
+            "createdtime": "2026-09-09T09:46:34+00:00"
+          },
+          {
+            "id": 54091,
+            "username": "khuet",
+            "email": "",
+            "phone_prex": "+1",
+            "phone": "<phone>",
+            "address": "",
+            "cardid": 0,
+            "password": "<REDACTED>",
+            "locks": 3,
+            "tag1": [
+              "Guest"
+            ],
+            "tag2": [
+              "Services"
+            ],
+            "status": 1,
+            "createdtime": "2025-12-05T12:32:24+00:00"
+          }
+        ]
+      }
+    }
+  },
+  "log_entries": [
+    {
+      "id": "uKOQaaIB0jPGoogUB8vP",
+      "index": ".ds-u-tec-air-logs-2026.11.19-000022",
+      "topic": "lock/manual_lock",
+      "access_type": 7,
+      "eventtime": "2026-12-12T09:22:56+00:00",
+      "user_address": {
+        "id": 717407,
+        "name": "Home",
+        "address": "507 Carter St W, Eatonville, WA 98328, USA",
+        "location": "46.868875,-122.273078"
+      },
+      "user_room": {
+        "id": 919100,
+        "name": "Living Room"
+      },
+      "device": {
+        "id": 1084619,
+        "uuid": "0C:7F:ED:15:AA:71",
+        "model": "Bolt-Pro",
+        "name": "Front Door"
+      },
+      "lockuser": {
+        "id": 0,
+        "uuid": "",
+        "email": "",
+        "username": ""
+      }
+    },
+    {
+      "id": "-6OPaaIB0jPGoogUxMq8",
+      "index": ".ds-u-tec-air-logs-2026.11.19-000022",
+      "topic": "lock/unlock",
+      "access_type": 130,
+      "eventtime": "2026-12-12T09:22:39+00:00",
+      "user_address": {
+        "id": 717407,
+        "name": "Home",
+        "address": "507 Carter St W, Eatonville, WA 98328, USA",
+        "location": "46.868875,-122.273078"
+      },
+      "user_room": {
+        "id": 919100,
+        "name": "Living Room"
+      },
+      "device": {
+        "id": 1084619,
+        "uuid": "0C:7F:ED:15:AA:71",
+        "model": "Bolt-Pro",
+        "name": "Front Door"
+      },
+      "lockuser": {
+        "id": 71954,
+        "uuid": "3f6ad0da3533fadb7b9c0f1ffa8d9f6a",
+        "email": "<email>",
+        "username": "Anna Gravatt"
+      }
+    },
+    {
+      "id": "SKOCaaIB0jPGoogUEaMd",
+      "index": ".ds-u-tec-air-logs-2026.11.19-000022",
+      "topic": "lock/manual_unlock",
+      "access_type": 7,
+      "eventtime": "2026-12-12T09:07:41+00:00",
+      "user_address": {
+        "id": 717407,
+        "name": "Home",
+        "address": "507 Carter St W, Eatonville, WA 98328, USA",
+        "location": "46.868875,-122.273078"
+      },
+      "user_room": {
+        "id": 919100,
+        "name": "Living Room"
+      },
+      "device": {
+        "id": 1084619,
+        "uuid": "0C:7F:ED:15:AA:71",
+        "model": "Bolt-Pro",
+        "name": "Front Door"
+      },
+      "lockuser": {
+        "id": 0,
+        "uuid": "",
+        "email": "",
+        "username": ""
+      }
+    },
+    {
+      "id": "iaN0aaIB0jPGoogUXn1c",
+      "index": ".ds-u-tec-air-logs-2026.11.19-000022",
+      "topic": "lock/auto_lock",
+      "access_type": 6,
+      "eventtime": "2026-12-12T08:52:43+00:00",
+      "user_address": {
+        "id": 717407,
+        "name": "Home",
+        "address": "507 Carter St W, Eatonville, WA 98328, USA",
+        "location": "46.868875,-122.273078"
+      },
+      "user_room": {
+        "id": 919096,
+        "name": "Garage"
+      },
+      "device": {
+        "id": 1084905,
+        "uuid": "0C:7F:ED:15:DD:61",
+        "model": "Bolt-Pro",
+        "name": "Garage Door"
+      },
+      "lockuser": {
+        "id": 0,
+        "uuid": "",
+        "email": "",
+        "username": ""
+      }
+    },
+    {
+      "id": "e6I7aaIB0jPGoogU38z8",
+      "index": ".ds-u-tec-air-logs-2026.11.19-000022",
+      "topic": "lock/unlock",
+      "access_type": 129,
+      "eventtime": "2026-12-12T07:51:01+00:00",
+      "user_address": {
+        "id": 717407,
+        "name": "Home",
+        "address": "507 Carter St W, Eatonville, WA 98328, USA",
+        "location": "46.868875,-122.273078"
+      },
+      "user_room": {
+        "id": 919100,
+        "name": "Living Room"
+      },
+      "device": {
+        "id": 1084619,
+        "uuid": "0C:7F:ED:15:AA:71",
+        "model": "Bolt-Pro",
+        "name": "Front Door"
+      },
+      "lockuser": {
+        "id": 49745,
+        "uuid": "f8ecac2f118793a9a2deb9d3dcd87426",
+        "email": "<email>",
+        "username": "Austin Vandersluis"
+      }
+    },
+    {
+      "id": "vJ-RaKIB0jPGoogUlEp_",
+      "index": ".ds-u-tec-air-logs-2026.11.19-000022",
+      "topic": "lock/unlock",
+      "access_type": 128,
+      "eventtime": "2026-12-12T04:45:00+00:00",
+      "user_address": {
+        "id": 717407,
+        "name": "Home",
+        "address": "507 Carter St W, Eatonville, WA 98328, USA",
+        "location": "46.868875,-122.273078"
+      },
+      "user_room": {
+        "id": 919100,
+        "name": "Living Room"
+      },
+      "device": {
+        "id": 1084619,
+        "uuid": "0C:7F:ED:15:AA:71",
+        "model": "Bolt-Pro",
+        "name": "Front Door"
+      },
+      "lockuser": {
+        "id": 50104,
+        "uuid": "d06f0d6bf47c30612959a4b4de290743",
+        "email": "<email>",
+        "username": "Roman Carr"
+      }
+    }
+  ],
+  "events_scroll_meta": {
+    "request": {
+      "scroll_id": "",
+      "query": {
+        "dateRange": [],
+        "keyword": ""
+      }
+    },
+    "scroll_id": "WzE3OTY5MDc4MjcwMDBd",
+    "count": 30
+  },
+  "event_entries": [
+    {
+      "id": "wKOBaaIB0jPGoogU56IN",
+      "index": ".ds-u-tec-air-events-2026.11.19-000022",
+      "topic": "lock/disconnect",
+      "access_type": 0,
+      "eventtime": "2026-12-12T09:07:30+00:00",
+      "user_address": {
+        "id": 717407,
+        "name": "Home",
+        "address": "507 Carter St W, Eatonville, WA 98328, USA",
+        "location": "46.868875,-122.273078"
+      },
+      "user_room": {
+        "id": 919069,
+        "name": "Laundry Room"
+      },
+      "device": {
+        "id": 1085635,
+        "uuid": "0C:7F:ED:21:1F:A5",
+        "model": "Bolt-Pro",
+        "name": "Back Door"
+      },
+      "lockuser": []
+    },
+    {
+      "id": "laNjaaIB0jPGoogUik-e",
+      "index": ".ds-u-tec-air-events-2026.11.19-000022",
+      "topic": "door/olt",
+      "access_type": 0,
+      "eventtime": "2026-12-12T08:34:20+00:00",
+      "user_address": {
+        "id": 717407,
+        "name": "Home",
+        "address": "507 Carter St W, Eatonville, WA 98328, USA",
+        "location": "46.868875,-122.273078"
+      },
+      "user_room": {
+        "id": 919069,
+        "name": "Laundry Room"
+      },
+      "device": {
+        "id": 1085635,
+        "uuid": "0C:7F:ED:21:1F:A5",
+        "model": "Bolt-Pro",
+        "name": "Back Door"
+      },
+      "lockuser": []
+    }
+  ],
+  "user_device_page": {
+    "request": {
+      "paginator": {
+        "currentPage": 1,
+        "limit": 10
+      },
+      "query": {
+        "keyword": ""
+      },
+      "user_id": 77220,
+      "sort": []
+    },
+    "response": {
+      "code": 200,
+      "data": {
+        "paginator": {
+          "offset": 0,
+          "limit": 10,
+          "totalItems": 1,
+          "numberPages": 1,
+          "firstPage": 1,
+          "prevPage": 1,
+          "currentPage": 1,
+          "nextPage": 1,
+          "lastPage": 1
+        },
+        "data": [
+          {
+            "address": {
+              "id": 717407,
+              "name": "Home",
+              "lat": "46.868875",
+              "lng": "-122.273078",
+              "address": "507 Carter St W, Eatonville, WA 98328, USA",
+              "is_sys": 1
+            },
+            "room": {
+              "id": 1129891,
+              "name": "Shed",
+              "is_sys": 0
+            },
+            "lock": {
+              "uuid": "0C:7F:ED:10:A8:C1",
+              "name": "Shed Door",
+              "model": "Latch5-F6",
+              "serialnumber": "8030307925290333",
+              "version": "01.52.0018",
+              "version1": "",
+              "online": 0,
+              "timezone_id": 6,
+              "createdtime": "2025-10-14T06:11:45+00:00",
+              "status": {
+                "is_locked": 1,
+                "battery": 3,
+                "work_mode": 1,
+                "door_sensor": -2,
+                "version": "01.52.0018",
+                "version1": "",
+                "model": "LATCH5-F6"
+              },
+              "users": {
+                "max": 50,
+                "total": 2
+              }
+            },
+            "access": {
+              "is_app": 0,
+              "is_remote": 0,
+              "is_notification": 0,
+              "user_type": 2,
+              "start_date": "2026-12-12T00:00:00+00:00",
+              "end_date": "2026-12-12T23:59:59+00:00",
+              "start_time": "1970-01-01T00:00:00+00:00",
+              "end_time": "1970-01-01T23:59:59+00:00",
+              "times": 0,
+              "weeks": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5,
+                6
+              ],
+              "status": 1,
+              "finger": 0,
+              "createdtime": "2026-12-12T09:57:46+00:00"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "user_add": {
+    "response": {
+      "code": 200,
+      "data": {
+        "user_uuid": "f8ecac2f118793a9a2deb9d3dcd87426",
+        "uid": 8702231,
+        "password": "<REDACTED>",
+        "uuid": "",
+        "email": "",
+        "username": "API Test User",
+        "phone_prex": "+1",
+        "phone": "",
+        "address": "",
+        "cardid": 0,
+        "tag1": "Guest",
+        "tag2": "",
+        "id": 77220
+      }
+    }
+  },
+  "user_update": {
+    "response": {
+      "code": 200,
+      "data": []
+    }
+  },
+  "user_update_status": {
+    "request": {
+      "id": 77220,
+      "status": 0
+    },
+    "response": {
+      "code": 200,
+      "data": []
+    }
+  },
+  "user_delete": {
+    "request": {
+      "id": [
+        77220
+      ]
+    },
+    "response": {
+      "code": 200,
+      "data": []
+    }
+  },
+  "access_add": {
+    "request": {
+      "is_app": 0,
+      "is_remote": 0,
+      "is_notification": 0,
+      "user_type": 2,
+      "start_date": "2026-12-12T00:00:00Z",
+      "end_date": "2026-12-12T23:59:59Z",
+      "start_time": "1970-01-01T00:00:00Z",
+      "end_time": "1970-01-01T23:59:59Z",
+      "weeks": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "times": 0,
+      "device_uuid": [
+        "0C:7F:ED:10:A8:C1"
+      ],
+      "user_id": 77220,
+      "notify": []
+    },
+    "response": {
+      "code": 200,
+      "data": []
+    }
+  },
+  "access_update": {
+    "request": {
+      "is_app": 0,
+      "is_remote": 0,
+      "is_notification": 0,
+      "user_type": 2,
+      "start_date": "2026-12-12T00:00:00Z",
+      "end_date": "2026-12-12T23:59:59Z",
+      "start_time": "1970-01-01T00:00:00Z",
+      "end_time": "1970-01-01T23:59:59Z",
+      "weeks": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "times": 1,
+      "device_uuid": [
+        "0C:7F:ED:10:A8:C1"
+      ],
+      "user_id": 77220,
+      "notify": []
+    },
+    "response": {
+      "code": 200,
+      "data": []
+    }
+  },
+  "access_delete": {
+    "request": {
+      "device_uuid": [
+        "0C:7F:ED:10:A8:C1",
+        "0C:7F:ED:10:A8:C1"
+      ],
+      "user_id": 77220
+    },
+    "response": {
+      "code": 200,
+      "data": []
+    }
+  },
+  "access_status": {
+    "request": {
+      "user_id": 77220,
+      "device_uuid": "0C:7F:ED:10:A8:C1",
+      "status": 0
+    },
+    "response": {
+      "code": 200,
+      "data": []
+    }
+  },
+  "lock_access_add": {
+    "request": {
+      "is_app": 0,
+      "is_remote": 0,
+      "is_notification": 0,
+      "user_type": 0,
+      "start_date": "2026-12-12T00:00:00Z",
+      "end_date": "2026-12-12T23:59:59Z",
+      "start_time": "1970-01-01T00:00:00Z",
+      "end_time": "1970-01-01T23:59:59Z",
+      "weeks": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "times": 0,
+      "device_uuid": "0C:7F:ED:10:A8:C1",
+      "user_id": [
+        77220
+      ],
+      "notify": []
+    },
+    "response": {
+      "code": 200,
+      "data": []
+    }
+  },
+  "device_status": {
+    "request": {
+      "device_uuid": "0C:7F:ED:10:A8:C1"
+    },
+    "response": {
+      "code": 200,
+      "data": {
+        "0C:7F:ED:10:A8:C1": {
+          "is_locked": 1,
+          "battery": 3,
+          "work_mode": 1,
+          "door_sensor": -2,
+          "version": "01.52.0018",
+          "version1": "",
+          "model": "LATCH5-F6"
+        }
+      }
+    }
+  },
+  "error_20001": {
+    "code": 20001,
+    "data": [],
+    "description": ""
+  },
+  "error_20011": {
+    "code": 20011,
+    "data": [],
+    "description": ""
+  },
+  "error_10002": {
+    "code": 10002,
+    "data": [],
+    "description": ""
+  },
+  "error_10005": {
+    "code": 10005,
+    "data": [],
+    "description": ""
+  },
+  "user_tags": {
+    "code": 200,
+    "data": {
+      "tags": [
+        "Staff",
+        "Guest"
+      ]
+    }
+  }
+}
