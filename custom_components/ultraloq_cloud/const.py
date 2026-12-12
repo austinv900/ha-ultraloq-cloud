@@ -20,12 +20,17 @@ CONF_SCAN_INTERVAL: Final = "scan_interval"
 CONF_AUTO_LINK: Final = "auto_link"
 CONF_LOCK_OVERRIDES: Final = "lock_overrides"
 CONF_CREATE_CLOUD_LOCKS: Final = "create_cloud_locks"
+CONF_MATTER_CHANGED_BY: Final = "matter_changed_by"
 ATTR_ACTIVITY_ENTITY_ID: Final = "activity_entity_id"
 
 COMMAND_DEBOUNCE_SECONDS: Final = 60
 COMMAND_CONFIRM_ATTEMPTS: Final = 3
 COMMAND_CONFIRM_DELAY: Final = 2.0
 COMMAND_PENDING_SECONDS: Final = 180
+
+# Matter's changed_by is only overwritten when its state already matches the
+# cloud row and the two timestamps are this close.
+CHANGED_BY_WINDOW: Final = 300
 
 DEFAULT_SCAN_INTERVAL: Final = 60
 MIN_SCAN_INTERVAL: Final = 30

@@ -2,7 +2,7 @@
 
 Home Assistant custom integration for the [ULTRALOQ Air](https://air.ultraloq.com/) cloud API (`https://air.ultraloq.com/api/`).
 
-It manages users and lock access, and it records activity. It does **not** create lock entities and it does not send lock or unlock commands. If the locks are already in Home Assistant through Matter, leave that in place and use this integration for people, PINs, schedules, and the activity log.
+It manages users and lock access, records activity, and can queue lock, unlock, and work-mode commands through the cloud. When a lock is already in Home Assistant through Matter, the cloud entities are added to that device.
 
 Tested against Home Assistant 2026.10 (the `2025.1` APIs this integration uses are still the current ones: config entries with `runtime_data`, `SupportsResponse`, and a logbook description module).
 
@@ -32,9 +32,11 @@ Options (on the integration) set the poll interval from 30 to 600 seconds. The d
 
 ## Matter lock devices
 
-If a cloud lock's serial number matches a Matter device (`matter` / `serial_<serial>`), or another device that has the same `serial_number` and a lock entity, the last-activity, last-user, online, and cloud-battery entities are added to that device instead of a separate ULTRALOQ device. Only the identifier is set, so Matter keeps the device name and manufacturer. Locks with no match, including older U-Bolt-Pro-WiFi units, keep their own device.
+If a cloud lock's serial number matches a Matter device (`matter` / `serial_<serial>`), or another device that has the same `serial_number` and a lock entity, the last-activity, last-user, online, work-mode, and cloud-battery entities are registered on that existing device. The integration does not create a second device for the same serial. Matter keeps the device name and manufacturer, and entity names follow it (`Garage Door Last user`, `sensor.garage_door_last_user`). Locks with no match, including older U-Bolt-Pro-WiFi units, keep their own device, named after the lock.
 
-Activity events then use the Matter lock's `entity_id`, so the logbook line shows on that lock. `activity_entity_id` is still the cloud last-activity sensor. Existing entity unique IDs are unchanged, so history stays put when an install starts linking.
+v1.1.0 registered those entities on a device named after the account email, which produced ids such as `sensor.austin_vandersluis_club_last_user`. On the next start, ids that still begin with that account slug are renamed to `<device slug>_<key>` when the user has not set a custom name and the target id is free. A custom name, an entity id you already changed, and the account-level user-count sensor are left as they are. Unique ids are not changed, so history stays with the entity.
+
+Activity events then use the Matter lock's `entity_id`, so the logbook line shows on that lock. `activity_entity_id` is still the cloud last-activity sensor.
 
 Turn **Link locks by serial number** off to keep every lock on its own device. Each lock also has an optional entity picker that forces a specific lock entity. That choice is used even when automatic linking is off.
 
@@ -44,7 +46,9 @@ Turn **Link locks by serial number** off to keep every lock on its own device. E
 
 `ultraloq_cloud.lock`, `ultraloq_cloud.unlock`, and `ultraloq_cloud.set_work_mode` talk to the cloud. Target a lock with `device_uuid`, `device_id`, or `entity_id` (a cloud entity or the linked Matter lock). `code` 200 only means the cloud queued the command. In a live test the bolt moved about two minutes later, and sending the command again stacked extra commands. This integration does not retry. The same command for the same lock is ignored for 60 seconds unless `force: true`. The response is `{accepted, confirmed, final_state}`: `confirmed` is true only when a status read already shows the new state, which often it does not yet.
 
-While a lock or unlock is still pending, the cloud lock entity shows locking or unlocking. A **Cloud work mode** select (Normal, Passage, Lockout) is on every lock, including Matter-linked ones. Passage is omitted when the cloud says that lock does not support it. `set_work_mode` uses `device/lock/command/worktype`, which is described by the web app and was not captured live; a rejection comes back as a service error.
+While a lock or unlock is still pending, the cloud lock entity shows locking or unlocking. A **Cloud work mode** select is on every lock, including Matter-linked ones. The options come from that lock's `allow_workmodel` list on `device/page` (`0` Normal, `1` Passage, `2` Lockout), not from a table of model names. A Bolt-Pro payload lists `[0, 2]`, so the select shows Normal and Lockout. A Latch5 Pro that reports `[0, 1, 2]` shows Normal, Passage, and Lockout. If the field is missing, all three are offered. `set_work_mode` uses `device/lock/command/worktype`, which is described by the web app and was not captured live; a rejection comes back as a service error.
+
+**Write cloud user to Matter lock changed_by** is on by default. Matter's own `changed_by` is only a source such as Manual, Keypad, or Unknown. When a new cloud activity row is a lock or unlock, the Matter lock's current state is already that same state, and the Matter entity's `last_changed` is within about five minutes of the cloud event time, the integration sets `changed_by` to `Name (method)` (for example `Roman Carr (pin)`). The state and every other attribute stay as they are. If the state does not match, or the timestamps are farther apart, it does nothing. Matter overwrites the attribute the next time it writes the lock; this is a cosmetic overlay, not a second source of truth. The last-user sensor and the logbook line still carry the name either way. Turn the option off to leave Matter's attribute alone.
 
 Commands fired here also emit `ultraloq_cloud_activity` with `method: api`.
 
@@ -64,7 +68,7 @@ data:
 
 ## Entities
 
-No `lock` entities are created.
+Locks with no Matter counterpart get a cloud `lock` entity. Matter-linked locks do not, unless **Create cloud lock entities for Matter-linked locks** is on.
 
 | Entity | Where | State | Extra |
 |---|---|---|---|

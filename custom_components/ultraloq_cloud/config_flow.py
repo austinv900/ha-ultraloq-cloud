@@ -30,6 +30,7 @@ from .const import (
     CONF_CREATE_CLOUD_LOCKS,
     CONF_EMAIL,
     CONF_LOCK_OVERRIDES,
+    CONF_MATTER_CHANGED_BY,
     CONF_SCAN_INTERVAL,
     CONF_TOKEN,
     CONF_TOKEN_EXP,
@@ -113,6 +114,9 @@ class UltraloqOptionsFlow(OptionsFlow):
                     CONF_CREATE_CLOUD_LOCKS: bool(
                         user_input.get(CONF_CREATE_CLOUD_LOCKS, False)
                     ),
+                    CONF_MATTER_CHANGED_BY: bool(
+                        user_input.get(CONF_MATTER_CHANGED_BY, True)
+                    ),
                     CONF_LOCK_OVERRIDES: overrides,
                 }
             )
@@ -122,6 +126,9 @@ class UltraloqOptionsFlow(OptionsFlow):
         auto_link = bool(self.config_entry.options.get(CONF_AUTO_LINK, True))
         create_cloud_locks = bool(
             self.config_entry.options.get(CONF_CREATE_CLOUD_LOCKS, False)
+        )
+        matter_changed_by = bool(
+            self.config_entry.options.get(CONF_MATTER_CHANGED_BY, True)
         )
         overrides = self.config_entry.options.get(CONF_LOCK_OVERRIDES) or {}
         schema: dict[Any, Any] = {
@@ -140,6 +147,9 @@ class UltraloqOptionsFlow(OptionsFlow):
             vol.Required(CONF_AUTO_LINK, default=auto_link): selector.BooleanSelector(),
             vol.Required(
                 CONF_CREATE_CLOUD_LOCKS, default=create_cloud_locks
+            ): selector.BooleanSelector(),
+            vol.Required(
+                CONF_MATTER_CHANGED_BY, default=matter_changed_by
             ): selector.BooleanSelector(),
         }
         for lock_uuid, _lock_name in self._locks:

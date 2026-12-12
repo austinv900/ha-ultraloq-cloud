@@ -46,12 +46,14 @@
         "data": {
           "scan_interval": "Poll interval",
           "auto_link": "Link locks by serial number",
-          "create_cloud_locks": "Create cloud lock entities for Matter-linked locks"
+          "create_cloud_locks": "Create cloud lock entities for Matter-linked locks",
+          "matter_changed_by": "Write cloud user to Matter lock changed_by"
         },
         "data_description": {
           "scan_interval": "Seconds between polls. 30 to 600. Default is 60.",
           "auto_link": "Attach activity, battery, and online sensors to a Matter lock with the same serial number. Per-lock choices below still apply when this is off.",
-          "create_cloud_locks": "Also add a cloud lock entity on Matter-linked locks. Off by default, because Matter already provides lock and unlock."
+          "create_cloud_locks": "Also add a cloud lock entity on Matter-linked locks. Off by default, because Matter already provides lock and unlock.",
+          "matter_changed_by": "When a new cloud lock or unlock matches the Matter lock's current state and is within about five minutes, set changed_by to the cloud user and method. Matter replaces it on its next update. On by default."
         }
       }
     }

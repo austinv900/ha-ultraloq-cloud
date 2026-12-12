@@ -243,7 +243,7 @@ async def test_setup_attaches_entities_and_disables_duplicate_battery(hass) -> N
         hass, matter, serial=FRONT_SERIAL, object_id="front_door"
     )
     with Cloud() as cloud:
-        await _setup(hass, cloud)
+        entry = await _setup(hass, cloud)
     entity_reg = er.async_get(hass)
     device_reg = dr.async_get(hass)
     activity_id = entity_reg.async_get_entity_id(
@@ -264,9 +264,7 @@ async def test_setup_attaches_entities_and_disables_duplicate_battery(hass) -> N
         entity_reg.async_get(battery_id).disabled_by
         is er.RegistryEntryDisabler.INTEGRATION
     )
-    assert (
-        device_reg.async_get_devices(identifiers={(DOMAIN, FRONT_UUID)}) == []
-    )
+    assert device_reg.async_get_devices(identifiers={(DOMAIN, FRONT_UUID)}) == []
     shed_device_id = entity_reg.async_get(shed_id).device_id
     assert shed_device_id != device.id
     shed_device = device_reg.async_get(shed_device_id)
@@ -277,6 +275,26 @@ async def test_setup_attaches_entities_and_disables_duplicate_battery(hass) -> N
     assert PIN not in str(hass.states.get(user_id).attributes)
     assert device_reg.async_get(device.id).manufacturer == "Xthings Industry LLC"
     assert lock.entity_id.startswith("lock.")
+    assert user_id == "sensor.front_door_last_user"
+    assert activity_id == "sensor.front_door_last_activity"
+    assert shed_id == "sensor.shed_door_last_activity"
+    user_state = hass.states.get(user_id)
+    assert user_state.attributes["friendly_name"] == "front_door Last user"
+    work_mode = entity_reg.async_get_entity_id(
+        "select", DOMAIN, f"{FRONT_UUID}_cloud_work_mode"
+    )
+    assert work_mode == "select.front_door_cloud_work_mode"
+    assert (
+        hass.states.get(work_mode).attributes["friendly_name"]
+        == "front_door Cloud work mode"
+    )
+    shadows = [
+        candidate
+        for candidate in device_reg.devices
+        if candidate.config_entry_id == entry.entry_id
+        and any(domain == "matter" for domain, _identifier in candidate.identifiers)
+    ]
+    assert shadows == []
 
 
 async def test_migration_keeps_entity_id_and_moves_the_device(hass) -> None:
@@ -321,9 +339,7 @@ async def test_migration_keeps_entity_id_and_moves_the_device(hass) -> None:
     assert moved == "sensor.front_door_last_activity_2"
     assert entity_reg.async_get(moved).unique_id == f"{FRONT_UUID}_last_activity"
     assert entity_reg.async_get(moved).device_id == device.id
-    assert (
-        device_reg.async_get_devices(identifiers={(DOMAIN, FRONT_UUID)}) == []
-    )
+    assert device_reg.async_get_devices(identifiers={(DOMAIN, FRONT_UUID)}) == []
 
 
 async def test_activity_logbook_uses_the_matter_lock(hass) -> None:
@@ -378,3 +394,77 @@ async def test_registry_update_links_a_lock_that_appears_later(hass) -> None:
     moved = entity_reg.async_get(before)
     assert moved.device_id == device.id
     assert moved.unique_id == f"{FRONT_UUID}_last_activity"
+
+
+async def test_account_slug_ids_are_renamed_when_the_target_is_free(hass) -> None:
+    matter = MockConfigEntry(domain="matter")
+    matter.add_to_hass(hass)
+    _matter_lock(hass, matter, serial=FRONT_SERIAL, object_id="front_door")
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        data=entry_data(),
+        unique_id="account",
+        title="owner@example.com",
+        options={CONF_SCAN_INTERVAL: 60},
+    )
+    entry.add_to_hass(hass)
+    entity_reg = er.async_get(hass)
+
+    def _prior(domain: str, unique_id: str, object_id: str) -> str:
+        created = entity_reg.async_get_or_create(
+            domain,
+            DOMAIN,
+            unique_id,
+            suggested_object_id=object_id,
+            config_entry=entry,
+        )
+        return created.entity_id
+
+    _prior("sensor", f"{FRONT_UUID}_last_user", "owner_example_com_last_user")
+    _prior(
+        "select",
+        f"{FRONT_UUID}_cloud_work_mode",
+        "owner_example_com_cloud_work_mode_3",
+    )
+    battery_id = _prior("sensor", f"{FRONT_UUID}_battery", "owner_example_com_battery")
+    entity_reg.async_update_entity(battery_id, name="Custom battery")
+    _prior("binary_sensor", "blocker", "front_door_online")
+    _prior("binary_sensor", f"{FRONT_UUID}_online", "owner_example_com_online")
+    _prior("sensor", f"{entry.entry_id}_user_count", "owner_example_com_user_count")
+    _prior("sensor", f"{SHED_UUID}_last_activity", "owner_example_com_last_activity")
+    with Cloud() as cloud:
+        cloud.routes["device/page"] = _page(
+            [
+                {"uuid": FRONT_UUID, "name": "Front Door", "serial": FRONT_SERIAL},
+                {"uuid": SHED_UUID, "name": "Shed Door", "serial": SHED_SERIAL},
+            ]
+        )
+        cloud.routes["logs"] = _logs(FRONT_UUID)
+        assert await hass.config_entries.async_setup(entry.entry_id)
+        await hass.async_block_till_done()
+    assert (
+        entity_reg.async_get_entity_id("sensor", DOMAIN, f"{FRONT_UUID}_last_user")
+        == "sensor.front_door_last_user"
+    )
+    assert (
+        entity_reg.async_get_entity_id(
+            "select", DOMAIN, f"{FRONT_UUID}_cloud_work_mode"
+        )
+        == "select.front_door_cloud_work_mode"
+    )
+    assert (
+        entity_reg.async_get_entity_id("sensor", DOMAIN, f"{FRONT_UUID}_battery")
+        == "sensor.owner_example_com_battery"
+    )
+    assert (
+        entity_reg.async_get_entity_id("binary_sensor", DOMAIN, f"{FRONT_UUID}_online")
+        == "binary_sensor.owner_example_com_online"
+    )
+    assert (
+        entity_reg.async_get_entity_id("sensor", DOMAIN, f"{entry.entry_id}_user_count")
+        == "sensor.owner_example_com_user_count"
+    )
+    assert (
+        entity_reg.async_get_entity_id("sensor", DOMAIN, f"{SHED_UUID}_last_activity")
+        == "sensor.owner_example_com_last_activity"
+    )

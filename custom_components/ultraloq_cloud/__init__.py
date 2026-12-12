@@ -107,6 +107,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: UltraloqConfigEntry) -> 
     )
     if coordinator.data is not None:
         linker.rebuild(coordinator.data.locks)
+        linker.migrate_linked_entity_ids()
 
     @callback
     def _on_coordinator() -> None:
@@ -122,7 +123,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: UltraloqConfigEntry) -> 
         try:
             linker.rebuild(coordinator.data.locks)
             linker.sync_entity_devices()
+            linker.migrate_linked_entity_ids()
             refresh_lock_entities(hass, entry.entry_id)
+            linker.remove_shadow_devices()
             linker.remove_orphaned_cloud_devices()
         finally:
             linker.busy = False
@@ -136,6 +139,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: UltraloqConfigEntry) -> 
     )
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     linker.sync_entity_devices()
+    linker.remove_shadow_devices()
     linker.remove_orphaned_cloud_devices()
     return True
 

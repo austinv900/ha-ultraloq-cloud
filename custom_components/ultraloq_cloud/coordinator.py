@@ -21,6 +21,7 @@ from .api import (
     UltraloqError,
     UserSummary,
 )
+from .changed_by import async_overlay_changed_by
 from .const import (
     ACTIVITY_MAX_PAGES,
     ACTIVITY_PAGE_LIMIT,
@@ -122,6 +123,8 @@ class ActivityMonitor:
             elif sensor_id:
                 payload["entity_id"] = sensor_id
             self._hass.bus.async_fire(EVENT_ACTIVITY, payload)
+            if entry is not None:
+                async_overlay_changed_by(self._hass, entry, activity)
 
     def _absorb(
         self, locks: list[LockInfo], activities: list[Activity]
