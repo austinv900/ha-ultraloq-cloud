@@ -42,12 +42,16 @@
     "step": {
       "init": {
         "title": "ULTRALOQ Cloud options",
-        "description": "How often to poll locks, users, and activity. The websocket is extra; polling still runs.",
+        "description": "Polling, and whether cloud activity is added to an existing Matter lock. Leave a lock blank to match it by serial number. Locks: {locks}",
         "data": {
-          "scan_interval": "Poll interval"
+          "scan_interval": "Poll interval",
+          "auto_link": "Link locks by serial number",
+          "create_cloud_locks": "Create cloud lock entities for Matter-linked locks"
         },
         "data_description": {
-          "scan_interval": "Seconds between polls. 30 to 600. Default is 60."
+          "scan_interval": "Seconds between polls. 30 to 600. Default is 60.",
+          "auto_link": "Attach activity, battery, and online sensors to a Matter lock with the same serial number. Per-lock choices below still apply when this is off.",
+          "create_cloud_locks": "Also add a cloud lock entity on Matter-linked locks. Off by default, because Matter already provides lock and unlock."
         }
       }
     }
@@ -424,6 +428,88 @@
           "description": "Lock ids, such as 0C:7F:ED:15:AA:71."
         }
       }
+    },
+    "lock": {
+      "name": "Lock",
+      "description": "Queue a cloud lock command. code 200 only means the cloud accepted it. The bolt can move minutes later. An identical command within 60 seconds is ignored unless force is on. There is no automatic retry.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Account",
+          "description": "ULTRALOQ Cloud account. Optional when the lock uuid, entity, or device identifies the account."
+        },
+        "device_uuid": {
+          "name": "Lock",
+          "description": "Cloud lock id, such as 0C:7F:ED:15:AA:71."
+        },
+        "entity_id": {
+          "name": "Entity",
+          "description": "A cloud entity or the linked Matter lock entity."
+        },
+        "device_id": {
+          "name": "Device",
+          "description": "Home Assistant device id of the cloud device or the linked Matter device."
+        },
+        "force": {
+          "name": "Force",
+          "description": "Send again even if the same command was accepted in the last 60 seconds."
+        }
+      }
+    },
+    "unlock": {
+      "name": "Unlock",
+      "description": "Queue a cloud unlock command. code 200 only means the cloud accepted it. The bolt can move minutes later. An identical command within 60 seconds is ignored unless force is on. There is no automatic retry.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Account",
+          "description": "ULTRALOQ Cloud account. Optional when the lock uuid, entity, or device identifies the account."
+        },
+        "device_uuid": {
+          "name": "Lock",
+          "description": "Cloud lock id, such as 0C:7F:ED:15:AA:71."
+        },
+        "entity_id": {
+          "name": "Entity",
+          "description": "A cloud entity or the linked Matter lock entity."
+        },
+        "device_id": {
+          "name": "Device",
+          "description": "Home Assistant device id of the cloud device or the linked Matter device."
+        },
+        "force": {
+          "name": "Force",
+          "description": "Send again even if the same command was accepted in the last 60 seconds."
+        }
+      }
+    },
+    "set_work_mode": {
+      "name": "Set work mode",
+      "description": "Queue a work-mode change (normal, passage, or lockout). This cloud endpoint is known from the ULTRALOQ web app, not from a captured call. code 200 only means the cloud accepted it.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Account",
+          "description": "ULTRALOQ Cloud account. Optional when the lock uuid, entity, or device identifies the account."
+        },
+        "device_uuid": {
+          "name": "Lock",
+          "description": "Cloud lock id, such as 0C:7F:ED:15:AA:71."
+        },
+        "entity_id": {
+          "name": "Entity",
+          "description": "A cloud entity or the linked Matter lock entity."
+        },
+        "device_id": {
+          "name": "Device",
+          "description": "Home Assistant device id of the cloud device or the linked Matter device."
+        },
+        "force": {
+          "name": "Force",
+          "description": "Send again even if the same command was accepted in the last 60 seconds."
+        },
+        "mode": {
+          "name": "Work mode",
+          "description": "normal, passage, or lockout. The cloud may reject a mode the lock does not support."
+        }
+      }
     }
   },
   "entity": {
@@ -436,6 +522,19 @@
       },
       "user_count": {
         "name": "User count"
+      },
+      "last_user": {
+        "name": "Last user"
+      }
+    },
+    "lock": {
+      "cloud_lock": {
+        "name": "Cloud lock"
+      }
+    },
+    "select": {
+      "cloud_work_mode": {
+        "name": "Cloud work mode"
       }
     },
     "binary_sensor": {

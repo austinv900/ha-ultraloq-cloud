@@ -24,6 +24,7 @@ from .api import (
 from .const import (
     ACTIVITY_MAX_PAGES,
     ACTIVITY_PAGE_LIMIT,
+    ATTR_ACTIVITY_ENTITY_ID,
     CONF_SCAN_INTERVAL,
     DEFAULT_SCAN_INTERVAL,
     DOMAIN,
@@ -104,13 +105,22 @@ class ActivityMonitor:
 
     def emit(self, activities: list[Activity]) -> None:
         registry = er.async_get(self._hass)
+        entry = self._hass.config_entries.async_get_entry(self._entry_id)
+        linker = getattr(getattr(entry, "runtime_data", None), "linker", None)
         for activity in activities:
             payload = activity.as_dict()
-            entity_id = registry.async_get_entity_id(
+            sensor_id = registry.async_get_entity_id(
                 "sensor", DOMAIN, f"{activity.lock_uuid}_last_activity"
             )
-            if entity_id:
-                payload["entity_id"] = entity_id
+            lock_entity_id = None
+            if linker is not None:
+                lock_entity_id = linker.lock_entity_id(activity.lock_uuid)
+            if lock_entity_id:
+                payload["entity_id"] = lock_entity_id
+                if sensor_id:
+                    payload[ATTR_ACTIVITY_ENTITY_ID] = sensor_id
+            elif sensor_id:
+                payload["entity_id"] = sensor_id
             self._hass.bus.async_fire(EVENT_ACTIVITY, payload)
 
     def _absorb(
@@ -193,6 +203,7 @@ class UltraloqCoordinator(DataUpdateCoordinator[UltraloqData]):
             locks = await self.client.async_list_locks()
             users = await self.client.async_list_user_summaries()
             pending = await self.monitor.async_collect(locks)
+            _observe_locks(self, {lock.uuid: lock for lock in locks})
         except UltraloqAuthError as err:
             raise ConfigEntryAuthFailed(str(err)) from err
         except UltraloqConnectionError as err:
@@ -227,46 +238,34 @@ class UltraloqCoordinator(DataUpdateCoordinator[UltraloqData]):
             if lock is None:
                 continue
             if update.kind == "status" and update.status:
-                _apply_status(lock, update.status)
+                lock.apply_reported_status(update.status)
                 changed = True
             elif update.kind == "online" and update.online is not None:
                 lock.online = bool(int(update.online))
                 changed = True
+        if self.data is not None and _observe_pending(self):
+            changed = True
         if changed:
             self.async_update_listeners()
         if event_hint:
             self.hass.async_create_task(self.async_request_refresh())
 
 
-def _apply_status(lock: LockInfo, status: dict) -> None:
-    if "battery" in status and (value := _maybe_int(status.get("battery"))) is not None:
-        lock.battery = value
-    if (
-        "is_locked" in status
-        and (value := _maybe_int(status.get("is_locked"))) is not None
-    ):
-        lock.is_locked = value
-    if (
-        "work_mode" in status
-        and (value := _maybe_int(status.get("work_mode"))) is not None
-    ):
-        lock.work_mode = value
-    if (
-        "door_sensor" in status
-        and (value := _maybe_int(status.get("door_sensor"))) is not None
-    ):
-        lock.door_sensor = value
-    if status.get("version"):
-        lock.firmware = str(status["version"])
+def _observe_pending(coordinator: UltraloqCoordinator) -> bool:
+    return _observe_locks(
+        coordinator, coordinator.data.locks if coordinator.data else {}
+    )
 
 
-def _maybe_int(value: object) -> int | None:
-    if isinstance(value, bool) or not isinstance(value, (int, str)):
-        return None
-    try:
-        return int(value)
-    except ValueError:
-        return None
+def _observe_locks(
+    coordinator: UltraloqCoordinator, locks: dict[str, LockInfo]
+) -> bool:
+    entry = coordinator.config_entry
+    runtime = getattr(entry, "runtime_data", None)
+    gate = getattr(runtime, "commands", None)
+    if gate is None:
+        return False
+    return bool(gate.observe(locks))
 
 
 def scan_interval_for(options: dict) -> int:

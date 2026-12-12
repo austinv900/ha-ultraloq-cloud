@@ -9,6 +9,9 @@
       },
       "user_count": {
         "default": "mdi:account-group"
+      },
+      "last_user": {
+        "default": "mdi:account"
       }
     },
     "binary_sensor": {

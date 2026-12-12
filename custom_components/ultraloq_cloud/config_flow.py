@@ -26,7 +26,10 @@ from .api import (
     UltraloqTwoFactorError,
 )
 from .const import (
+    CONF_AUTO_LINK,
+    CONF_CREATE_CLOUD_LOCKS,
     CONF_EMAIL,
+    CONF_LOCK_OVERRIDES,
     CONF_SCAN_INTERVAL,
     CONF_TOKEN,
     CONF_TOKEN_EXP,
@@ -73,38 +76,94 @@ def _error_key(err: Exception) -> str:
     return "unknown"
 
 
+def _override_field(lock_uuid: str) -> str:
+    return "link_" + lock_uuid.replace(":", "_")
+
+
 class UltraloqOptionsFlow(OptionsFlow):
-    """Let the account owner choose the activity poll interval."""
+    """Poll interval and how cloud locks attach to Matter lock devices."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self._locks: list[tuple[str, str]] = []
 
     async def async_step_init(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
+        self._locks = _known_locks(self.config_entry)
         if user_input is not None:
+            overrides = dict(self.config_entry.options.get(CONF_LOCK_OVERRIDES) or {})
+            known = {lock_uuid for lock_uuid, _name in self._locks}
+            for lock_uuid, _name in self._locks:
+                field = _override_field(lock_uuid)
+                chosen = user_input.get(field)
+                if chosen:
+                    overrides[lock_uuid] = chosen
+                else:
+                    overrides.pop(lock_uuid, None)
+            overrides = {
+                lock_uuid: entity_id
+                for lock_uuid, entity_id in overrides.items()
+                if lock_uuid not in known or entity_id
+            }
             return self.async_create_entry(
-                data={CONF_SCAN_INTERVAL: int(user_input[CONF_SCAN_INTERVAL])}
+                data={
+                    CONF_SCAN_INTERVAL: int(user_input[CONF_SCAN_INTERVAL]),
+                    CONF_AUTO_LINK: bool(user_input.get(CONF_AUTO_LINK, True)),
+                    CONF_CREATE_CLOUD_LOCKS: bool(
+                        user_input.get(CONF_CREATE_CLOUD_LOCKS, False)
+                    ),
+                    CONF_LOCK_OVERRIDES: overrides,
+                }
             )
-        current = int(
+        current_interval = int(
             self.config_entry.options.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL)
+        )
+        auto_link = bool(self.config_entry.options.get(CONF_AUTO_LINK, True))
+        create_cloud_locks = bool(
+            self.config_entry.options.get(CONF_CREATE_CLOUD_LOCKS, False)
+        )
+        overrides = self.config_entry.options.get(CONF_LOCK_OVERRIDES) or {}
+        schema: dict[Any, Any] = {
+            vol.Required(CONF_SCAN_INTERVAL, default=current_interval): vol.All(
+                selector.NumberSelector(
+                    {
+                        "min": MIN_SCAN_INTERVAL,
+                        "max": MAX_SCAN_INTERVAL,
+                        "step": 1,
+                        "mode": "box",
+                        "unit_of_measurement": "s",
+                    }
+                ),
+                vol.Coerce(int),
+            ),
+            vol.Required(CONF_AUTO_LINK, default=auto_link): selector.BooleanSelector(),
+            vol.Required(
+                CONF_CREATE_CLOUD_LOCKS, default=create_cloud_locks
+            ): selector.BooleanSelector(),
+        }
+        for lock_uuid, _lock_name in self._locks:
+            field = _override_field(lock_uuid)
+            current = overrides.get(lock_uuid)
+            key = (
+                vol.Optional(field, default=current) if current else vol.Optional(field)
+            )
+            schema[key] = selector.EntitySelector({"domain": "lock"})
+        names = ", ".join(
+            f"{name} ({_override_field(lock_uuid)})" for lock_uuid, name in self._locks
         )
         return self.async_show_form(
             step_id="init",
-            data_schema=vol.Schema(
-                {
-                    vol.Required(CONF_SCAN_INTERVAL, default=current): vol.All(
-                        selector.NumberSelector(
-                            {
-                                "min": MIN_SCAN_INTERVAL,
-                                "max": MAX_SCAN_INTERVAL,
-                                "step": 1,
-                                "mode": "box",
-                                "unit_of_measurement": "s",
-                            }
-                        ),
-                        vol.Coerce(int),
-                    )
-                }
-            ),
+            data_schema=vol.Schema(schema),
+            description_placeholders={"locks": names or "none yet"},
         )
+
+
+def _known_locks(config_entry: ConfigEntry) -> list[tuple[str, str]]:
+    runtime = getattr(config_entry, "runtime_data", None)
+    if runtime is None or runtime.coordinator.data is None:
+        return []
+    return [(lock.uuid, lock.name) for lock in runtime.coordinator.data.locks.values()]
 
 
 class UltraloqConfigFlow(ConfigFlow, domain=DOMAIN):

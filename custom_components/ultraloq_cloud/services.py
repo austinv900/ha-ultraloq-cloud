@@ -22,6 +22,7 @@ from .api import (
     access_changes_from_mapping,
     grant_spec_from_mapping,
 )
+from .commands import async_run_command, parse_work_mode, resolve_command_target
 from .const import CLOUD_ACCEPT_NOTE, DISABLE_USER_WARNING, DOMAIN, TOKEN_ERROR_CODES
 
 _ACCOUNT = vol.Required("config_entry_id")
@@ -122,6 +123,21 @@ _UPDATE_ACCESS = vol.Schema(
         _LOCKS: _strings(),
         vol.Optional("enabled"): cv.boolean,
         **_schedule_schema(),
+    }
+)
+_COMMAND = {
+    vol.Optional("config_entry_id"): cv.string,
+    vol.Optional("device_uuid"): cv.string,
+    vol.Optional("entity_id"): cv.entity_id,
+    vol.Optional("device_id"): cv.string,
+    vol.Optional("force", default=False): cv.boolean,
+}
+_LOCK = vol.Schema(_COMMAND)
+_UNLOCK = vol.Schema(_COMMAND)
+_SET_WORK_MODE = vol.Schema(
+    {
+        **_COMMAND,
+        vol.Required("mode"): vol.Any(cv.string, int),
     }
 )
 _REVOKE = vol.Schema(
@@ -261,6 +277,37 @@ def async_setup_services(hass: HomeAssistant) -> None:
         result = await _guard(call, _run())
         return _with_note(result.as_dict(), confirmed=result.cloud_confirmed)
 
+    async def _command(
+        call: ServiceCall, kind: str, mode: int | None = None
+    ) -> ServiceResponse:
+        entry, lock_uuid = resolve_command_target(hass, dict(call.data))
+        try:
+            return await async_run_command(
+                hass,
+                entry,
+                lock_uuid,
+                kind,
+                force=bool(call.data.get("force")),
+                mode=mode,
+            )
+        except InvalidInputError as err:
+            raise ServiceValidationError(str(err)) from err
+        except UltraloqAuthError as err:
+            if err.code in TOKEN_ERROR_CODES:
+                entry.async_start_reauth(hass)
+            raise HomeAssistantError(str(err)) from err
+        except UltraloqError as err:
+            raise HomeAssistantError(str(err)) from err
+
+    async def lock_device(call: ServiceCall) -> ServiceResponse:
+        return await _command(call, "lock")
+
+    async def unlock_device(call: ServiceCall) -> ServiceResponse:
+        return await _command(call, "unlock")
+
+    async def set_work_mode(call: ServiceCall) -> ServiceResponse:
+        return await _command(call, "work_mode", parse_work_mode(call.data["mode"]))
+
     async def revoke_lock_access(call: ServiceCall) -> ServiceResponse:
         result = await _guard(
             call,
@@ -286,6 +333,9 @@ def async_setup_services(hass: HomeAssistant) -> None:
             SupportsResponse.OPTIONAL,
         ),
         ("revoke_lock_access", revoke_lock_access, _REVOKE, SupportsResponse.OPTIONAL),
+        ("lock", lock_device, _LOCK, SupportsResponse.OPTIONAL),
+        ("unlock", unlock_device, _UNLOCK, SupportsResponse.OPTIONAL),
+        ("set_work_mode", set_work_mode, _SET_WORK_MODE, SupportsResponse.OPTIONAL),
     )
     for name, handler, schema, response in registrations:
         hass.services.async_register(

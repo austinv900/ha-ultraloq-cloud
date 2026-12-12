@@ -6,12 +6,14 @@ from dataclasses import dataclass
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import Platform
-from homeassistant.core import HomeAssistant
+from homeassistant.core import Event, HomeAssistant, callback
 from homeassistant.helpers import device_registry as dr
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.typing import ConfigType
 
 from .api import UltraloqClient
+from .commands import CommandGate
 from .const import (
     CONF_EMAIL,
     CONF_PASSWORD,
@@ -21,11 +23,12 @@ from .const import (
     MANUFACTURER,
 )
 from .coordinator import ActivityMonitor, UltraloqCoordinator, scan_interval_for
+from .device_link import LockLinker, refresh_lock_entities
 from .redact import install_secret_log_filter
 from .services import async_setup_services
 from .websocket import UltraloqWebSocket
 
-PLATFORMS = [Platform.SENSOR, Platform.BINARY_SENSOR]
+PLATFORMS = [Platform.SENSOR, Platform.BINARY_SENSOR, Platform.LOCK, Platform.SELECT]
 
 
 @dataclass
@@ -35,6 +38,8 @@ class UltraloqRuntimeData:
     client: UltraloqClient
     coordinator: UltraloqCoordinator
     websocket: UltraloqWebSocket
+    linker: LockLinker
+    commands: CommandGate
     applied_options: dict
 
 
@@ -75,10 +80,13 @@ async def async_setup_entry(hass: HomeAssistant, entry: UltraloqConfigEntry) -> 
         config_entry=entry,
     )
     websocket = UltraloqWebSocket(hass, client, coordinator)
+    linker = LockLinker(hass, entry)
     entry.runtime_data = UltraloqRuntimeData(
         client=client,
         coordinator=coordinator,
         websocket=websocket,
+        linker=linker,
+        commands=CommandGate(),
         applied_options=dict(entry.options),
     )
     entry.async_on_unload(entry.add_update_listener(_async_entry_updated))
@@ -97,7 +105,38 @@ async def async_setup_entry(hass: HomeAssistant, entry: UltraloqConfigEntry) -> 
         name=entry.title,
         configuration_url="https://air.ultraloq.com/",
     )
+    if coordinator.data is not None:
+        linker.rebuild(coordinator.data.locks)
+
+    @callback
+    def _on_coordinator() -> None:
+        if coordinator.data is None or linker.busy:
+            return
+        linker.rebuild(coordinator.data.locks)
+
+    @callback
+    def _on_registry(_event: Event) -> None:
+        if linker.busy or coordinator.data is None:
+            return
+        linker.busy = True
+        try:
+            linker.rebuild(coordinator.data.locks)
+            linker.sync_entity_devices()
+            refresh_lock_entities(hass, entry.entry_id)
+            linker.remove_orphaned_cloud_devices()
+        finally:
+            linker.busy = False
+
+    entry.async_on_unload(coordinator.async_add_listener(_on_coordinator))
+    entry.async_on_unload(
+        hass.bus.async_listen(dr.EVENT_DEVICE_REGISTRY_UPDATED, _on_registry)
+    )
+    entry.async_on_unload(
+        hass.bus.async_listen(er.EVENT_ENTITY_REGISTRY_UPDATED, _on_registry)
+    )
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+    linker.sync_entity_devices()
+    linker.remove_orphaned_cloud_devices()
     return True
 
 

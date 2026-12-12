@@ -468,6 +468,32 @@ class LockInfo:
     user_max: int | None
     timezone_id: int | None
     last_activity: Activity | None = None
+    allow_work_modes: list[int] = field(default_factory=lambda: [0, 1, 2])
+
+    def apply_reported_status(self, status: Mapping[str, Any]) -> None:
+        """Merge a status payload into this lock. Ignores unknown values."""
+        if (
+            "battery" in status
+            and (value := _as_int(status.get("battery"))) is not None
+        ):
+            self.battery = value
+        if (
+            "is_locked" in status
+            and (value := _as_int(status.get("is_locked"))) is not None
+        ):
+            self.is_locked = value
+        if (
+            "work_mode" in status
+            and (value := _as_int(status.get("work_mode"))) is not None
+        ):
+            self.work_mode = value
+        if (
+            "door_sensor" in status
+            and (value := _as_int(status.get("door_sensor"))) is not None
+        ):
+            self.door_sensor = value
+        if status.get("version"):
+            self.firmware = str(status["version"])
 
     def as_dict(self) -> dict[str, Any]:
         return {
@@ -482,6 +508,7 @@ class LockInfo:
             "reported_state": lock_state_label(self.is_locked),
             "reported_state_code": self.is_locked,
             "work_mode": work_mode_label(self.work_mode),
+            "allow_work_modes": list(self.allow_work_modes),
             "door": door_label(self.door_sensor),
             "address": self.address_name,
             "room": self.room_name,
@@ -676,6 +703,13 @@ def _lockuser(value: Any) -> tuple[int | None, str | None]:
     return user_id, username
 
 
+def _work_modes(value: Any) -> list[int]:
+    if not isinstance(value, list):
+        return [0, 1, 2]
+    modes = [mode for item in value if (mode := _as_int(item)) in {0, 1, 2}]
+    return modes or [0, 1, 2]
+
+
 def parse_lock_item(item: Mapping[str, Any]) -> LockInfo:
     """Parse a ``device/page`` row. Street address and coordinates are dropped."""
     lock = item.get("lock") if isinstance(item.get("lock"), dict) else item
@@ -701,6 +735,7 @@ def parse_lock_item(item: Mapping[str, Any]) -> LockInfo:
         user_total=_as_int(users.get("total")),
         user_max=_as_int(users.get("max")),
         timezone_id=_as_int(lock.get("timezone_id")),
+        allow_work_modes=_work_modes(lock.get("allow_workmodel")),
     )
 
 
@@ -921,6 +956,60 @@ class UltraloqClient:
     async def async_list_locks(self) -> list[LockInfo]:
         async with self._lock:
             return await self._list_locks_locked()
+
+    async def async_get_device_status(self, device_uuid: str) -> dict[str, Any]:
+        """Live status for one lock. The cloud key is the lock uuid."""
+        async with self._lock:
+            data = await self._request_locked(
+                "device/status/get",
+                {"device_uuid": device_uuid},
+                authenticated=True,
+                retry=True,
+            )
+        if not isinstance(data, dict):
+            return {}
+        status = data.get(device_uuid)
+        if isinstance(status, dict):
+            return status
+        for value in data.values():
+            if isinstance(value, dict) and "is_locked" in value:
+                return value
+        return {}
+
+    async def async_lock_command(self, device_uuid: str) -> None:
+        """Queue a lock. ``code`` 200 means accepted, not finished."""
+        async with self._lock:
+            await self._request_locked(
+                "device/lock/command/lock",
+                {"device_uuid": [device_uuid]},
+                authenticated=True,
+                retry=True,
+            )
+
+    async def async_unlock_command(self, device_uuid: str) -> None:
+        """Queue an unlock. ``code`` 200 means accepted, not finished."""
+        async with self._lock:
+            await self._request_locked(
+                "device/lock/command/unlock",
+                {"device_uuid": [device_uuid]},
+                authenticated=True,
+                retry=True,
+            )
+
+    async def async_work_mode_command(self, device_uuid: str, mode: int) -> None:
+        """Queue a work-mode change.
+
+        ``device/lock/command/worktype`` is known from the Air bundle, not from
+        a captured call. The body matches that description: ``device_uuid`` is
+        an array and ``type`` is 0 normal, 1 passage, or 2 lockout.
+        """
+        async with self._lock:
+            await self._request_locked(
+                "device/lock/command/worktype",
+                {"device_uuid": [device_uuid], "type": mode},
+                authenticated=True,
+                retry=True,
+            )
 
     async def async_list_user_summaries(self) -> list[UserSummary]:
         async with self._lock:

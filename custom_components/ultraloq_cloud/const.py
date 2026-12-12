@@ -17,6 +17,15 @@ CONF_PASSWORD: Final = "password"
 CONF_TOKEN: Final = "token"
 CONF_TOKEN_EXP: Final = "token_exp"
 CONF_SCAN_INTERVAL: Final = "scan_interval"
+CONF_AUTO_LINK: Final = "auto_link"
+CONF_LOCK_OVERRIDES: Final = "lock_overrides"
+CONF_CREATE_CLOUD_LOCKS: Final = "create_cloud_locks"
+ATTR_ACTIVITY_ENTITY_ID: Final = "activity_entity_id"
+
+COMMAND_DEBOUNCE_SECONDS: Final = 60
+COMMAND_CONFIRM_ATTEMPTS: Final = 3
+COMMAND_CONFIRM_DELAY: Final = 2.0
+COMMAND_PENDING_SECONDS: Final = 180
 
 DEFAULT_SCAN_INTERVAL: Final = 60
 MIN_SCAN_INTERVAL: Final = 30

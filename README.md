@@ -14,7 +14,7 @@ Tested against Home Assistant 2026.10 (the `2025.1` APIs this integration uses a
 2. Add `https://github.com/austinv900/ha-ultraloq-cloud` as an **Integration**.
 3. Install **ULTRALOQ Cloud** and restart Home Assistant.
 
-The repository layout is the usual HACS one: `custom_components/ultraloq_cloud/` plus `hacs.json`. If HACS will not accept this Origin git URL, use the manual copy below.
+The repository layout is the usual HACS one: `custom_components/ultraloq_cloud/` plus `hacs.json`.
 
 ### Manual
 
@@ -28,7 +28,39 @@ Copy `custom_components/ultraloq_cloud` into your Home Assistant `config/custom_
 
 The password is stored in the config entry so Home Assistant can sign in again before the token's `exp`, and again when the cloud returns token errors `20011`, `21022`, `101`, or `502`. There is no refresh endpoint. If a later login says 2FA is on, the integration starts a reauthentication flow and tells you to turn 2FA off.
 
-Options (on the integration) set the poll interval from 30 to 600 seconds. The default is 60.
+Options (on the integration) set the poll interval from 30 to 600 seconds. The default is 60. They also control Matter linking, described below. The default is to link by serial number.
+
+## Matter lock devices
+
+If a cloud lock's serial number matches a Matter device (`matter` / `serial_<serial>`), or another device that has the same `serial_number` and a lock entity, the last-activity, last-user, online, and cloud-battery entities are added to that device instead of a separate ULTRALOQ device. Only the identifier is set, so Matter keeps the device name and manufacturer. Locks with no match, including older U-Bolt-Pro-WiFi units, keep their own device.
+
+Activity events then use the Matter lock's `entity_id`, so the logbook line shows on that lock. `activity_entity_id` is still the cloud last-activity sensor. Existing entity unique IDs are unchanged, so history stays put when an install starts linking.
+
+Turn **Link locks by serial number** off to keep every lock on its own device. Each lock also has an optional entity picker that forces a specific lock entity. That choice is used even when automatic linking is off.
+
+**Create cloud lock entities for Matter-linked locks** is off. Matter already has the lock. Turn it on only if you also want a cloud lock entity on that same device. Locks with no Matter counterpart always get a cloud lock entity.
+
+## Lock control
+
+`ultraloq_cloud.lock`, `ultraloq_cloud.unlock`, and `ultraloq_cloud.set_work_mode` talk to the cloud. Target a lock with `device_uuid`, `device_id`, or `entity_id` (a cloud entity or the linked Matter lock). `code` 200 only means the cloud queued the command. In a live test the bolt moved about two minutes later, and sending the command again stacked extra commands. This integration does not retry. The same command for the same lock is ignored for 60 seconds unless `force: true`. The response is `{accepted, confirmed, final_state}`: `confirmed` is true only when a status read already shows the new state, which often it does not yet.
+
+While a lock or unlock is still pending, the cloud lock entity shows locking or unlocking. A **Cloud work mode** select (Normal, Passage, Lockout) is on every lock, including Matter-linked ones. Passage is omitted when the cloud says that lock does not support it. `set_work_mode` uses `device/lock/command/worktype`, which is described by the web app and was not captured live; a rejection comes back as a service error.
+
+Commands fired here also emit `ultraloq_cloud_activity` with `method: api`.
+
+```yaml
+action: ultraloq_cloud.unlock
+data:
+  device_uuid: "0C:7F:ED:10:A8:C1"
+response_variable: ultraloq_unlock
+```
+
+```yaml
+action: ultraloq_cloud.set_work_mode
+data:
+  entity_id: lock.front_door
+  mode: passage
+```
 
 ## Entities
 
@@ -37,7 +69,8 @@ No `lock` entities are created.
 | Entity | Where | State | Extra |
 |---|---|---|---|
 | Last activity | one per lock | last action: `unlock`, `lock`, `disconnect`, `door_olt`, or another topic tail | `user_name`, `user_id`, `method`, `timestamp`, `topic`, `access_type` |
-| Battery | one per lock | `high`, `medium`, `low`, `alert`, `halt` | `battery_code` (`3` high … `-1` halt). This is not a percentage. |
+| Last user | one per lock | name of the person, when the cloud named one | `action`, `method`, `timestamp` |
+| Battery | one per lock | `high`, `medium`, `low`, `alert`, `halt` | `battery_code` (`3` high … `-1` halt). This is not a percentage. Disabled by default when the lock is linked to Matter, which already has a battery entity. |
 | Online | one per lock | on when the cloud reports the lock online | connectivity device class |
 | User count | one per account, diagnostic | number of users | on the account device |
 

@@ -414,3 +414,68 @@ revoke_lock_access:
       selector:
         text:
           multiple: true
+
+lock:
+  fields:
+    config_entry_id:
+      selector:
+        config_entry:
+          integration: ultraloq_cloud
+    device_uuid:
+      selector:
+        text:
+    entity_id:
+      selector:
+        entity:
+    device_id:
+      selector:
+        text:
+    force:
+      selector:
+        boolean:
+
+unlock:
+  fields:
+    config_entry_id:
+      selector:
+        config_entry:
+          integration: ultraloq_cloud
+    device_uuid:
+      selector:
+        text:
+    entity_id:
+      selector:
+        entity:
+    device_id:
+      selector:
+        text:
+    force:
+      selector:
+        boolean:
+
+set_work_mode:
+  fields:
+    config_entry_id:
+      selector:
+        config_entry:
+          integration: ultraloq_cloud
+    device_uuid:
+      selector:
+        text:
+    entity_id:
+      selector:
+        entity:
+    device_id:
+      selector:
+        text:
+    force:
+      selector:
+        boolean:
+    mode:
+      required: true
+      selector:
+        select:
+          options:
+            - normal
+            - passage
+            - lockout

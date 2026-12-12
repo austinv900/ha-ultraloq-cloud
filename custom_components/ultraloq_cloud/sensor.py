@@ -47,6 +47,7 @@ async def async_setup_entry(
                 continue
             known.add(lock.uuid)
             additions.append(LastActivitySensor(coordinator, entry.entry_id, lock.uuid))
+            additions.append(LastUserSensor(coordinator, entry.entry_id, lock.uuid))
             additions.append(BatterySensor(coordinator, entry.entry_id, lock.uuid))
         if additions:
             async_add_entities(additions)
@@ -110,6 +111,40 @@ class LastActivitySensor(UltraloqLockEntity, SensorEntity):
         return "mdi:history"
 
 
+class LastUserSensor(UltraloqLockEntity, SensorEntity):
+    """Who last used the lock. State is the name; method and action are attributes."""
+
+    _attr_translation_key = "last_user"
+    _attr_icon = "mdi:account"
+
+    def __init__(
+        self, coordinator: UltraloqCoordinator, entry_id: str, uuid: str
+    ) -> None:
+        super().__init__(coordinator, entry_id, uuid, "last_user")
+
+    @property
+    def native_value(self) -> str | None:
+        lock = self._lock()
+        if lock is None or lock.last_activity is None:
+            return None
+        return lock.last_activity.user_name
+
+    @property
+    def extra_state_attributes(self) -> dict:
+        lock = self._lock()
+        if lock is None or lock.last_activity is None:
+            return {}
+        activity = lock.last_activity
+        attributes = {
+            "action": activity.action,
+            "method": activity.method,
+            "timestamp": activity.timestamp,
+        }
+        if activity.user_id is not None:
+            attributes["user_id"] = activity.user_id
+        return attributes
+
+
 class BatterySensor(UltraloqLockEntity, SensorEntity):
     """Battery level as the cloud reports it (high, medium, low, alert, halt)."""
 
@@ -121,6 +156,12 @@ class BatterySensor(UltraloqLockEntity, SensorEntity):
         self, coordinator: UltraloqCoordinator, entry_id: str, uuid: str
     ) -> None:
         super().__init__(coordinator, entry_id, uuid, "battery")
+
+    @property
+    def entity_registry_enabled_default(self) -> bool:
+        """Hide the cloud battery when Matter already reports one on this device."""
+        runtime = self.coordinator.config_entry.runtime_data
+        return not runtime.linker.is_linked(self._uuid)
 
     @property
     def native_value(self) -> str | None:

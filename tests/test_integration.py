@@ -51,7 +51,9 @@ async def test_setup_seeds_history_and_creates_read_only_entities(hass) -> None:
         entry = await _setup(hass, cloud)
         await hass.async_block_till_done()
         assert events == []
-        assert hass.states.async_entity_ids("lock") == []
+        lock_ids = hass.states.async_entity_ids("lock")
+        assert lock_ids
+        assert all(entity_id.endswith("_cloud_lock") for entity_id in lock_ids)
         uuid = cloud.lock_uuid()
         activity_states = [
             state
